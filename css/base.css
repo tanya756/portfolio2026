@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Tanya Liu — portfolio · base
+   Design tokens, reset, shared header / skip link, utilities.
+   Breakpoints (CSS custom properties cannot be used in media queries):
+     ≤ 1199px  tablet: header side padding; carousel side margins (legacy)
+     ≤  991px  carousel side margins (legacy)
+     ≤  900px  about / contact stack to one column
+     ≤  767px  mobile: hero simplification, vertical timeline, one-column work
+     ≤  359px  smallest phones (hero HUD)
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* colour */
+  --c-bg: #141517;               /* page background (dark charcoal) */
+  --c-text: #F4F3EF;             /* primary text */
+  --c-mute: #A8ABB2;             /* secondary text */
+  --c-line: rgba(244, 243, 239, .14);
+  --c-ghost: #3a3c41;            /* oversized background titles */
+  --c-card: rgba(244, 242, 237, .09);   /* experience cards: a faint warm-white veil on the dark page, light text */
+  --c-card-text: #F4F3EF;
+  --c-card-mute: #A8ABB2;
+  --c-copy: #d9d8d3;             /* case-study one-liner */
+
+  /* type */
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans TC', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-tc: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-display: 'HelveticaNeue-CondensedBlack', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* spacing */
+  --pad: clamp(24px, 5vw, 80px);   /* page side padding */
+  --wrap: 1440px;                  /* max content width */
+  --header-h: 64px;                /* solid header height = anchor offset below it */
+}
+
+/* ---------- reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+:where(body, h1, h2, h3, p, ul, ol, li, figure) { margin: 0; }
+body {
+  font: 400 16px/1.7 var(--font-sans);
+  color: var(--c-text);
+  background: var(--c-bg);
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+section[tabindex="-1"]:focus { outline: none; }
+#about, #work, #contact { scroll-margin-top: var(--header-h); }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--pad); }
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- header (from the hero prototype) ----------
+   The bar spans the screen; its content sits in the shared .wrap (--wrap wide) with its own side padding.
+   Only vertical padding differs between the clear and the solid state, so nothing moves sideways. */
+.site-header {
+  --pad: 48px;
+  position: fixed; inset: 0 0 auto 0; z-index: 40; width: 100%;
+  display: grid; align-items: center;
+  padding: clamp(18px, 3.4svh, 34px) 0;
+  color: #161616;
+  font-family: var(--font-sans); line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  pointer-events: none;
+  transition: background-color .3s ease, color .3s ease, padding .3s ease;
+}
+.site-header .wrap { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+@media (max-width: 1199px) { .site-header { --pad: 32px; } }
+@media (max-width: 767px) { .site-header { --pad: 24px; } }
+.site-header a { pointer-events: auto; text-decoration: none; }
+.brand { position: relative; flex: none; border-radius: 50%; }
+.brand::after { content: ""; position: absolute; inset: -8px; }   /* easier to hit than it looks */
+.brand img { width: clamp(28px, 2.2vw, 32px); height: auto; transition: width .3s ease; }
+.site-header.is-solid .brand img { width: 28px; }
+.site-nav { display: flex; gap: clamp(18px, 2.8vw, 44px); font-size: clamp(15px, 1.2vw, 19px); font-weight: 450; }
+.site-nav a { padding: 6px 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .25s; }
+.site-nav a:hover, .site-nav a:focus-visible { background-size: 100% 1.5px; }
+/* the hero darkens towards the page before it is gone */
+.site-header.on-dark { color: var(--c-text); }
+/* past the hero: the header sits on the dark page, exactly --header-h tall,
+   so a section reached by an anchor starts right under it */
+.site-header.is-solid {
+  min-height: var(--header-h);
+  padding-top: 14px; padding-bottom: 14px;
+  color: var(--c-text); background-color: var(--c-bg);
+  pointer-events: auto;
+}
+
+/* ---------- skip link: for keyboard users, seen only while it has the focus ---------- */
+.skip {
+  position: fixed; z-index: 50; left: 50%; top: 16px; transform: translate(-50%, -200%);
+  font: 500 13px/normal var(--font-sans); text-decoration: none; white-space: nowrap;
+  padding: 10px 16px; border-radius: 999px;
+  color: #161616; background: #fdfcfa; box-shadow: 0 0 0 1px rgba(22, 22, 22, .2);
+}
+.skip:focus { transform: translate(-50%, 0); }
+.skip:focus-visible { outline: 2px solid #161616; outline-offset: 3px; }
+.skip.is-hidden { opacity: 0; visibility: hidden; }
+

@@ -1,0 +1,304 @@
+/* ==========================================================================
+   Hero — "Always evolving." LV.01 → LV.04 (from prototype/css/main.css, unchanged values)
+   Site-wide reset, header and skip link live in base.css.
+   ========================================================================== */
+:root {
+  --ink: #161616;
+  --paper: #fdfcfa;
+  --muted: #cfcfcf;
+  --ink-on-b: #f4f2ff;      /* HUD on the dark worlds LV.02–04 */
+  --pad-x: clamp(20px, 3.4vw, 52px);
+  --font: var(--font-sans);
+
+  /* Layer rule — one order for all four worlds (README "Layers"). Static world objects (background, ground,
+     drawings, skill props at rest, transition squares) are always BEHIND the character; only the skill flight
+     to the tray may pass in front of her. */
+  --z-world: 1;         /* current world: ground, objects, skill props at rest (.skills-n inside the world) */
+  --z-next: 3;          /* next world, clipped to the portal opening (+ its skill props at rest) */
+  --z-fx: 3;            /* transition canvas (DOM order after the next world → above it, below her) */
+  --z-char: 4;          /* both characters */
+  --z-portal: 5;        /* portal frame: in front of her while she steps through it */
+  --z-char-crossed: 6;  /* after the crossing the frame passes behind her */
+  --z-copy: 10;         /* title, level, HUD */
+  --z-tray: 11;         /* skill tray */
+  --z-fly: 12;          /* skill flight — the only thing in front of everything (brief) */
+}
+
+/* the hero keeps the prototype's light paper, dark ink and default line-height inside the dark page */
+.track {
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font);
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.stage img { display: inline; max-width: none; }
+
+/* ---------- Hero track + sticky stage ---------- */
+.track { position: relative; height: 600svh; /* JS sets the tested length per device */ }
+.stage {
+  position: sticky; top: 0;
+  width: 100%; height: 100vh; height: 100svh;
+  overflow: hidden;
+  background: var(--paper);
+  contain: layout paint;
+  isolation: isolate;
+}
+.scene, .world { position: absolute; left: 0; top: 0; }
+.scene { inset: 0; }
+.world { width: 100%; height: 100%; will-change: transform; }
+.world > * { position: absolute; }
+
+.scene-a { z-index: var(--z-world); background: var(--paper); }
+.char-a  { z-index: var(--z-char); }   /* above the LV.02 scene + Sketch→Pixel canvas: she is clipped to the left of the opening
+                                          edge, so the pixel world never overlaps her, and the squares stay BEHIND her */
+.scene-b { z-index: var(--z-next); opacity: 0; visibility: hidden; background: #87cafd; }
+/* LV.03 (Portal 2): wireframe world, visible through the portal opening + a feathered right→left front (CSS mask, set from JS) */
+.scene-d { z-index: var(--z-next); opacity: 0; visibility: hidden; background: #5fb0f7; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.d-art { position: absolute; inset: 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; visibility: hidden; }
+.scene-c { z-index: var(--z-next); opacity: 0; visibility: hidden; background: #4bb0fd; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.c-art { position: absolute; inset: 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; visibility: hidden; }
+.door-layer { z-index: var(--z-portal); pointer-events: none; }
+.door-layer-2 .door, .door-layer-3 .door { visibility: hidden; }
+.char-b, .char-c, .char-d { z-index: var(--z-char); }
+.stage.is-crossed .char-b { z-index: var(--z-char-crossed); }
+.stage.is-crossed2 .char-c, .stage.is-crossed3 .char-d { z-index: var(--z-char-crossed); }   /* Portal 2: the frame passes behind her once she is through */    /* after the crossing the door passes behind her */
+
+.ink svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.char { position: absolute; will-change: transform; transform-origin: 50% 100%; }
+/* First paint before JS (no layout shift): anchor.json bbox → 15% outline height, centre 44% (LV.01: 11%), feet 82%.
+   lv01 bbox 170,201–832,1381 on 1024×1536 · lv02 bbox 232,230–874,1354. JS then sets exact px. */
+.char-a { --eff: 15svh; width: calc(var(--eff) * 1024 / 1180); height: calc(var(--eff) * 1536 / 1180);
+          left: calc(11% - var(--eff) * 501 / 1180); top: calc(82% - var(--eff) * 1381 / 1180); }
+/* walk sheet cell 384×512: figure 444 tall, mean body centre 183.3 from the cell's left, soles on row 496 */
+.char-b { --eff: 15svh; width: calc(var(--eff) * 384 / 444); height: calc(var(--eff) * 512 / 444);
+          left: calc(44% - var(--eff) * 183.3 / 444); top: calc(82% - var(--eff) * 496 / 444); visibility: hidden; }
+/* LV.03 walk sheet: 4×2 cells of 420×540, figure 479 tall, torso at x=210, soles on row 506 (img/hero/char-lv03-walk.png) */
+.char-c { --eff: 19svh; width: calc(var(--eff) * 420 / 479); height: calc(var(--eff) * 540 / 479);
+          left: calc(44% - var(--eff) * 210 / 479); top: calc(82% - var(--eff) * 506 / 479); visibility: hidden; }
+/* LV.04 walk sheet: 4×2 cells of 400×480, figure 423 tall, torso at x=200, soles on row 462 (img/hero/char-lv04-walk.png) */
+.char-d { --eff: 21svh; width: calc(var(--eff) * 400 / 423); height: calc(var(--eff) * 480 / 423);
+          left: calc(44% - var(--eff) * 200 / 423); top: calc(82% - var(--eff) * 462 / 423); visibility: hidden; }
+@media (max-width: 767px) {
+  .char-d { left: calc(32% - var(--eff) * 200 / 423); }
+  .char-a { left: calc(16% - var(--eff) * 501 / 1180); }
+  .char-b { left: calc(32% - var(--eff) * 183.3 / 444); }
+  .char-c { left: calc(32% - var(--eff) * 210 / 479); }
+}
+.char img { display: block; width: 100%; height: 100%; }
+
+.bg-b, .bg-c, .bg-d { position: absolute; left: 0; top: 0; will-change: transform; opacity: 0; transition: opacity .45s ease; }
+.char-b .walk, .char-c .walk, .char-d .walk { position: absolute; inset: 0; overflow: hidden; }
+/* the sheet is 4×2 cells: the img is 400%×200% of one cell and slides by whole cells (transform only) */
+.char-b .walk img, .char-c .walk img, .char-d .walk img { position: absolute; left: 0; top: 0; width: 400%; height: 200%; will-change: transform; opacity: 0; transition: opacity .3s ease; }
+.lazy.is-loaded, .lazy-c.is-loaded, .lazy-d.is-loaded, .char-b .walk img.is-loaded, .char-c .walk img.is-loaded, .char-d .walk img.is-loaded { opacity: 1; }
+
+/* a thin light rim and a soft glow: her dark hair and trousers stay readable on the dark worlds */
+.char-b .walk, .char-b .jump, .char-c .walk, .char-c .jump, .char-d .walk, .char-d .jump { filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .85)) drop-shadow(0 0 9px rgba(255, 255, 255, .4)); }
+
+/* ending: the page colour rises behind her (renderEnd in js/hero.js) */
+.hero-fade { position: absolute; z-index: var(--z-char); left: 0; right: 0; top: 100%; height: 160%; visibility: hidden; pointer-events: none;
+  background: linear-gradient(rgba(20, 21, 23, 0), rgba(20, 21, 23, .12) 7%, rgba(20, 21, 23, .5) 15%, rgba(20, 21, 23, .88) 23%, var(--c-bg) 28%); }
+.stage.is-reduced.is-lv4 .hero-fade { visibility: visible; transform: translateY(-20%); }
+
+/* veil over the pictures of LV.02–04 (VEIL in js/hero.js); blocks and skills stay above it in full colour */
+.scene-b::after, .scene-c::after, .scene-d::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--veil); pointer-events: none; }
+.scene-b .skills, .scene-c .skills, .scene-d .skills { z-index: 2; }
+
+/* skill jump (JUMPS in js/hero.js): 4 poses in a row; the img slides by whole cells, the box carries the jump */
+.char .jump { position: absolute; overflow: hidden; visibility: hidden; will-change: transform; }
+.char .jump img { position: absolute; left: 0; top: 0; width: 400%; height: 100%; opacity: 1; transition: none; }
+.char.is-jumping .jump { visibility: inherit; }
+.char.is-jumping .walk { visibility: hidden; }
+.block { position: absolute; }
+.block canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.block > :last-child { opacity: 0; }
+.vblock { position: absolute; inset: 0; }
+.vblock svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.vblock-3 { filter: drop-shadow(0 6px 10px rgba(40, 60, 100, .22)); }
+.vblock-4 { border-radius: 21%; box-shadow: 0 0 22px rgba(150, 200, 255, .75), 0 8px 18px rgba(30, 60, 120, .22); }
+.burst { position: absolute; left: 0; top: 0; visibility: hidden; }
+.burst .hit, .burst .rays { position: absolute; opacity: 0; }
+.burst .hit svg, .burst .rays svg, .skill-pop svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.door { position: absolute; }
+.door svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.door-glow {
+  position: absolute; opacity: 0;
+  box-shadow:
+    inset 0 0 14px 2px rgba(255, 255, 255, .9),
+    inset 0 0 34px 6px rgba(150, 205, 255, .55),
+    0 -6px 22px 0 rgba(150, 205, 255, .28);
+}
+
+/* Portal 2 frame (door02, pixel art): builds in place in whole steps; the opening's glow is cooler than Portal 1 */
+.door-2 { will-change: clip-path; }
+.door-glow-2 {
+  box-shadow:
+    inset 0 0 12px 2px rgba(255, 255, 255, .85),
+    inset 0 0 30px 6px rgba(120, 190, 255, .6),
+    0 -6px 22px 0 rgba(120, 190, 255, .3);
+}
+
+/* Portal 3 frame (door03, gold metal): builds smoothly from the ground up; warm glow in the opening */
+.door-3 { will-change: clip-path; filter: drop-shadow(0 0 6px rgba(255, 214, 120, .55)); }
+.door-glow-3 {
+  box-shadow:
+    inset 0 0 12px 2px rgba(255, 244, 214, .85),
+    inset 0 0 34px 6px rgba(255, 205, 110, .5),
+    0 -6px 22px 0 rgba(255, 205, 110, .32);
+}
+/* gold scan line: a fine band of horizontal lines fading in towards a thin bright edge (position / width set from JS) */
+.scan { position: absolute; top: 0; bottom: 0; left: 0; width: 0; opacity: 0; pointer-events: none; will-change: transform; }
+.scan::before { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255, 226, 150, .30) 0 1px, transparent 1px 4px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000); mask-image: linear-gradient(90deg, transparent, #000); }
+.scan::after { content: ""; position: absolute; right: -1px; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg, rgba(255, 236, 180, .15), rgba(255, 244, 214, .95) 30%, rgba(255, 244, 214, .95) 70%, rgba(255, 236, 180, .15));
+  box-shadow: 0 0 10px 2px rgba(255, 214, 120, .65), 0 0 28px 6px rgba(255, 200, 100, .25); }
+
+/* ---------- Copy: the title, one line on the centre axis; the skill tray's place under it is reserved by JS ---------- */
+.hero-copy {
+  position: absolute; z-index: var(--z-copy); left: 0; right: 0; top: 15svh;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  pointer-events: none;
+}
+.hero-copy h1 {
+  margin: 0; white-space: nowrap;
+  font-weight: 800;
+  font-size: clamp(2.4rem, min(9.6vw, 11.8svh), 9.5rem);
+  line-height: .92;
+  letter-spacing: -.045em;
+  /* two colours, split at --edge (set from JS): dark on the paper, light where the dark world has arrived */
+  --edge: 9999px; color: transparent;
+  background: linear-gradient(90deg, var(--ink) var(--edge), #fbf9f4 var(--edge)); -webkit-background-clip: text; background-clip: text;
+  padding: .1em .06em .2em; margin: -.1em -.06em -.2em;      /* room for the descenders, which the background must cover */
+}
+@media (forced-colors: active) { .hero-copy h1, .tray-cap { color: CanvasText; background: none; } }
+.hero-copy h1 .dot { margin-left: -.03em; letter-spacing: 0; }
+/* ---------- Bottom HUD: the level bar on the centre axis; above it the arrow (first visit) ---------- */
+.hud-bottom {
+  position: absolute; z-index: var(--z-copy); left: 0; right: 0; bottom: max(3.6svh, 28px);
+  display: flex; justify-content: center;
+  font-size: 13px; letter-spacing: .22em; text-transform: uppercase; font-weight: 500;
+  pointer-events: none;
+}
+.bars { display: flex; }
+/* each line is a button: the hit area is larger than what is drawn (transparent padding, taken back by the margin) */
+.bars button { position: relative; display: block; margin: -20px 0; padding: 20px 4px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.bars button:focus-visible { outline: 0; }
+.bars button:focus-visible i { outline: 2px solid currentColor; outline-offset: 2px; }
+.bars button::after { content: attr(data-name); position: absolute; left: 50%; top: calc(50% + 6px); transform: translateX(-50%); padding: 3px 8px; border-radius: 999px; color: #161616; background: rgba(253, 252, 250, .86); box-shadow: 0 0 0 1px rgba(22, 22, 22, .12); font-size: 10px; line-height: 1.2; letter-spacing: .12em; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.bars button:focus-visible::after { opacity: 1; }
+@media (hover: hover) {
+  .bars button:hover::after { opacity: 1; }
+  .bars:has(button:hover) button:not(:hover)::after { opacity: 0; }
+  .bars button:hover i { transform: scaleY(1.75); }
+}
+/* a jump to another level cross-fades (goLevel in js/hero.js) */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
+.bars i { display: block; width: clamp(28px, 3.9vw, 58px); height: 4px; border-radius: 4px; background: currentColor; opacity: .22; position: relative; overflow: hidden; transition: transform .2s; }
+.bars i { opacity: 1; background: color-mix(in srgb, currentColor 22%, transparent); }
+.bars b { position: absolute; inset: 0; background: currentColor; border-radius: inherit; transform-origin: 0 50%; transform: scaleX(0); }
+.scroll-hint { position: absolute; left: 50%; bottom: calc(100% + 20px); width: 16px; height: 24px; margin-left: -8px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: opacity .4s, visibility .4s; }
+.scroll-hint.is-gone { opacity: 0; visibility: hidden; }
+
+/* ---------- Mobile simplification ---------- */
+@media (max-width: 767px) {
+  .hero-copy { top: 18svh; }
+  .hero-copy h1 { font-size: min(12vw, 11svh); }
+  .hud-bottom { font-size: 11px; }
+}
+
+@media (max-width: 767px), (max-height: 480px) {
+  /* touch: each segment answers to 44 × 54 px, the outer two reach 16 px further out; nothing of it is drawn */
+  .bars i { width: 36px; }
+  .bars button { margin: -30px 0 -20px; padding: 30px 4px 20px; }
+  .bars button:first-child::before, .bars button:last-child::before { content: ""; position: absolute; top: 0; bottom: 0; width: 16px; }
+  .bars button:first-child::before { right: 100%; }
+  .bars button:last-child::before { left: 100%; }
+}
+
+/* phones held sideways */
+@media (max-height: 480px) and (min-width: 480px) {
+  .hero-copy { top: 12svh; }
+  .scroll-hint { bottom: calc(100% + 10px); height: 18px; }
+}
+
+/* ---------- Reduced motion: no scrub, simple cross-fade between the two worlds ---------- */
+.stage.is-reduced .scene-b { visibility: visible; transition: opacity .5s ease; clip-path: none !important; }
+.stage.is-reduced .char-a, .stage.is-reduced .char-b { transition: opacity .5s ease; clip-path: none !important; }
+.stage.is-reduced .char-b { opacity: 0; }
+.stage.is-reduced.is-lv2 .scene-b { opacity: 1; }
+.stage.is-reduced.is-lv2 .char-a { opacity: 0; }
+.stage.is-reduced.is-lv2 .char-b { opacity: 1; }
+.stage.is-reduced .scene-c { visibility: visible; transition: opacity .5s ease; -webkit-mask-image: none !important; mask-image: none !important; }
+.stage.is-reduced .c-art { visibility: visible; -webkit-mask-image: none !important; mask-image: none !important; }
+.stage.is-reduced .char-c { transition: opacity .5s ease; clip-path: none !important; opacity: 0; }
+.stage.is-reduced.is-lv3 .scene-c { opacity: 1; }
+.stage.is-reduced.is-lv3 .char-b { opacity: 0; }
+.stage.is-reduced.is-lv3 .char-c { opacity: 1; }
+.stage.is-reduced .door-layer { display: none; }
+.stage.is-reduced .scene-d { visibility: visible; transition: opacity .5s ease; -webkit-mask-image: none !important; mask-image: none !important; }
+.stage.is-reduced .d-art { visibility: visible; -webkit-mask-image: none !important; mask-image: none !important; }
+.stage.is-reduced .char-d { transition: opacity .5s ease; clip-path: none !important; opacity: 0; }
+.stage.is-reduced .scan { display: none; }
+.stage.is-reduced.is-lv4 .scene-d { opacity: 1; }
+.stage.is-reduced.is-lv4 .char-c { opacity: 0; }
+.stage.is-reduced.is-lv4 .char-d { opacity: 1; }
+.stage.is-reduced .hud-bottom { transition: color .4s ease; }
+.stage.is-reduced.is-lv2 .hud-bottom { color: var(--ink-on-b); }
+.stage.is-reduced .bars b { transform: scaleX(1); }
+.stage.is-reduced .bars button:nth-child(n+2) b { transform: scaleX(0); transition: transform .4s ease; }
+.stage.is-reduced.is-lv2 .bars button:nth-child(2) b, .stage.is-reduced.is-lv3 .bars button:nth-child(-n+3) b, .stage.is-reduced.is-lv4 .bars button b { transform: scaleX(1); }
+
+/* ---------- Skill Assets ---------- */
+/* at rest: inside their world (.skills-1 in .world-a, .skills-2 in .scene-b) → behind her, moving with that world */
+.skills { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.skills > * { position: absolute; }
+.fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: var(--z-fx); pointer-events: none; visibility: hidden; image-rendering: pixelated; }
+.skill { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; transform-origin: 50% 50%; }
+.skill canvas, .slot canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* LV.03 skills: rounded vector UI cards (no pixel frame) */
+.vcard { display: block; width: 100%; height: 100%; }
+.vcard svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.slot.is-vec { border-radius: 22%; }
+/* LV.04 skills: translucent glass cards (CSS blur + SVG glyph, no raster) */
+.vcard.glass { border-radius: 22%; background: rgba(255, 255, 255, .74); -webkit-backdrop-filter: blur(6px) saturate(1.25); backdrop-filter: blur(6px) saturate(1.25);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .8), inset 0 8px 10px -6px rgba(255, 255, 255, .8), 0 6px 14px rgba(20, 40, 90, .2); }
+/* flight: one shared layer for every stage */
+.skill-fly { position: absolute; inset: 0; z-index: var(--z-fly); pointer-events: none; }
+
+/* tray: current stage in detail, finished stages collapsed into a group badge (positions set by JS from p) */
+.skill-tray { position: absolute; inset: 0; z-index: var(--z-tray); pointer-events: none; opacity: 0; --dk: 0; }
+.tray-group { position: absolute; inset: 0; }
+.slot, .tray-badge { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.slot canvas, .slot .vcard { opacity: 0; }
+.slot.on canvas, .slot.on .vcard { opacity: 1; }
+.tray-badge { opacity: 0; border-radius: 22%; background: #2b2a45; box-shadow: 0 0 0 1.5px rgba(253, 252, 250, .75); }   /* one ability icon per finished level */
+.tray-badge svg { display: block; width: 100%; height: 100%; }
+/* caption: the group's name in the title's own typeface, then a dot in the group's colour and the skill just collected.
+   One colour per ability, shared by the dot and the icon: pencil yellow, pixel mint, coral, periwinkle */
+.tray-group { --accent: #ffd46b; }
+.tray-group[data-level="2"] { --accent: #8fe3c3; }
+.tray-group[data-level="3"] { --accent: #ffb09a; }
+.tray-group[data-level="4"] { --accent: #bcc6ff; }
+.tray-badge { color: var(--accent); }
+.tray-cap {
+  position: absolute; left: 0; white-space: nowrap; line-height: 1.25; padding: 0 2px;
+  font-family: var(--font); font-weight: 700; letter-spacing: -.005em;
+  --edge: 999px; color: transparent;      /* two colours split at --edge, as the title */
+  background: linear-gradient(90deg, var(--ink) var(--edge), #fbf9f4 var(--edge)); -webkit-background-clip: text; background-clip: text;
+}
+.skill-tray.is-dark .tray-cap { color: #fbf9f4; background: none; text-shadow: 0 1px 8px rgba(12, 16, 34, .5); }
+.cap-n { font-weight: 400; letter-spacing: .01em; }
+.cap-n::before { content: ""; display: inline-block; width: .36em; height: .36em; margin: 0 .6em .16em; border-radius: 50%; background: #e9a800; }
+.skill-tray.is-dark .cap-n::before { background: var(--accent); }
+.cap-n:empty, .tray-group.is-badge .cap-n { display: none; }
+
+/* ---------- Reduced motion: skills are told by the static tray ---------- */
+.stage.is-reduced .skills-2, .stage.is-reduced .skills-3, .stage.is-reduced .skills-4, .stage.is-reduced .skill-fly, .stage.is-reduced .fx { display: none; }
+.stage.is-reduced .skill-tray { opacity: 1; }

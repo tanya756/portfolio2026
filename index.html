@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tanya Liu — Web Designer</title>
+  <meta name="description" content="Tanya Liu — 十年以上網頁與視覺設計經驗，金融產業背景，UI/UX、前端實作與 AI 協作。">
+  <meta property="og:title" content="Tanya Liu — Web Designer">
+  <meta property="og:description" content="Tanya Liu — 十年以上網頁與視覺設計經驗，金融產業背景，UI/UX、前端實作與 AI 協作。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tanya756.github.io/portfolio2026/">
+  <link rel="canonical" href="https://tanya756.github.io/portfolio2026/">
+  <meta name="theme-color" content="#fdfcfa">
+  <link rel="icon" href="img/brand/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+  <!-- fetched while the intro plays, so the homepage opens at once -->
+  <link rel="prefetch" href="home.html">
+  <link rel="prefetch" href="css/base.css">
+  <link rel="prefetch" href="css/hero.css">
+  <link rel="prefetch" href="css/home.css">
+  <link rel="prefetch" href="js/hero.js">
+  <link rel="prefetch" href="vendor/gsap.min.js">
+  <link rel="prefetch" href="img/hero/char-lv01.png">
+  <noscript><meta http-equiv="refresh" content="0; url=home.html"></noscript>
+  <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            height: 100dvh;
+            cursor: pointer;
+            margin: 0;
+            background-color: #fdfcfa;      /* same paper as the first frame of the homepage */
+            transition: opacity .35s ease;
+        }
+        .search-container {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            padding: 5px 15px 5px 5px;
+            border-radius: 25px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        #search-input {
+            border: none;
+            outline: none;
+            padding: 10px;
+            font-size: 16px;
+            width: 200px;
+        }
+        #search-icon {
+            cursor: pointer;
+            width: 24px;
+            height: 24px;
+            position: relative;
+            transition: transform 0.1s;
+        }
+        #search-icon-link {
+            text-decoration: none;
+            color: inherit;
+        }
+        #search-icon::before,
+        #search-icon::after {
+            content: '';
+            position: absolute;
+            transition: all 0.3s ease;
+        }
+        #search-icon::before {
+            width: 14px;
+            height: 14px;
+            border: 2px solid #555;
+            border-radius: 50%;
+            top: 0;
+            left: 0;
+            background: linear-gradient(225deg, transparent 40%, rgba(255,255,255,0.5) 40%);
+        }
+        #search-icon::after {
+            width: 5px;
+            height: 12px;
+            background-color: #555;
+            transform: rotate(-45deg);
+            top: 13px;
+            left: 15px;
+            border-radius: 10px;
+        }
+        #search-icon:hover::before {
+            border-color: #000;
+            box-shadow: 0 0 3px rgba(0,0,0,0.3);
+        }
+        #search-icon:hover::after {
+            background-color: #000;
+            box-shadow: 0 0 3px rgba(0,0,0,0.3);
+        }
+        #search-icon.clicked {
+            transform: scale(0.9);
+        }
+        #text-container {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            white-space: nowrap;
+        }
+        #cursor {
+            display: inline-block;
+            width: 1px;
+            height: 1.2em;
+            background-color: #000;
+            animation: blink 0.7s infinite;
+            vertical-align: middle;
+        }
+        #mouse-cursor {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            opacity: 0;
+            transition: opacity 0.3s, left 0.5s, top 0.5s;
+            pointer-events: none;
+        }
+        @keyframes blink {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        body.is-leaving { opacity: 0; }
+        .skip-intro { position: fixed; left: 50%; top: 16px; transform: translate(-50%, -200%); padding: 10px 16px; border-radius: 999px; background: #fff; color: #161616; font-size: 13px; box-shadow: 0 0 0 1px rgba(22, 22, 22, .2); }
+        .skip-intro:focus { transform: translate(-50%, 0); }
+    </style>
+</head>
+<body>
+    <a class="skip-intro" href="home.html">Skip intro</a>
+    <div class="search-container" aria-hidden="true">
+        <input type="text" id="search-input" readonly tabindex="-1" style="opacity: 0;">
+        <div id="text-container">
+            <span id="typed-text"></span><span id="cursor"></span>
+        </div>
+        <div id="search-icon"></div>
+        <svg id="mouse-cursor" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1.5 1.5L13.5 30.5L16.5 18.5L30.5 15.5L1.5 1.5Z" fill="white" stroke="black" stroke-width="2"/>
+        </svg>
+    </div>
+
+    <script>
+      // 動畫結束（或點一下、按 Enter／Esc 跳過）→ 首頁。用 replace，按上一頁不會回到動畫
+      const home = 'home.html' + location.search + location.hash;
+      let leaving = false;
+      function goHome(instant) {
+          if (leaving) return;
+          leaving = true;
+          if (instant) { location.replace(home); return; }
+          document.body.classList.add('is-leaving');
+          setTimeout(() => location.replace(home), 350);
+      }
+      // 帶錨點（直接要看某一段）或系統設定減少動態：不播動畫
+      if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) goHome(true);
+      document.addEventListener('click', (e) => { e.preventDefault(); goHome(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') { e.preventDefault(); goHome(); } });
+      addEventListener('pageshow', (e) => { if (e.persisted) location.replace(home); });
+
+
+        const searchInput = document.getElementById('search-input');
+      const searchIcon = document.getElementById('search-icon');
+      const typedText = document.getElementById('typed-text');
+      const textCursor = document.getElementById('cursor');
+      const mouseCursor = document.getElementById('mouse-cursor');
+
+      function typeText(text, index = 0) {
+          if (index < text.length) {
+              typedText.textContent += text[index];
+              searchInput.value += text[index];
+              setTimeout(() => typeText(text, index + 1), 200);
+          } else {
+              setTimeout(showMouseCursor, 500);
+          }
+      }
+
+      function showMouseCursor() {
+          textCursor.style.display = 'none';
+          mouseCursor.style.opacity = '1';
+          mouseCursor.style.left = '50%';
+          mouseCursor.style.top = '50%';
+          
+          setTimeout(() => {
+              const iconRect = searchIcon.getBoundingClientRect();
+              const containerRect = searchIcon.parentElement.getBoundingClientRect();
+              
+              mouseCursor.style.left = `${iconRect.left - containerRect.left + iconRect.width / 2}px`;
+              mouseCursor.style.top = `${iconRect.top - containerRect.top + iconRect.height / 2}px`;
+              
+              setTimeout(clickSearchIcon, 1000);
+          }, 1000);
+      }
+
+      function clickSearchIcon() {
+          searchIcon.classList.add('clicked');
+          setTimeout(() => {
+              searchIcon.classList.remove('clicked');
+              goHome();
+          }, 200);
+      }
+
+      setTimeout(() => {
+          typeText('Tanya');
+      }, 1000);
+    </script>
+</body>
+</html>

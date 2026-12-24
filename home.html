@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tanya Liu — Web Designer</title>
+  <meta name="description" content="Tanya Liu — 十年以上網頁與視覺設計經驗，金融產業背景，UI/UX、前端實作與 AI 協作。">
+  <meta name="theme-color" content="#141517">
+  <script>
+    /* .js: scripted features on; .reduce-motion: ?motion=reduce or the OS setting (?motion=full overrides) */
+    (function (d, m) {
+      d.classList.add('js');
+      if (m === 'reduce' || (m !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches)) d.classList.add('reduce-motion');
+    })(document.documentElement, new URLSearchParams(location.search).get('motion'));
+  </script>
+  <!-- build:font -->
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <!-- /build:font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
+  <link rel="preload" href="img/hero/char-lv01.png" as="image">
+  <link rel="icon" href="img/brand/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+  <a class="skip" href="#work">Skip to Work</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Tanya — back to top"><img src="img/brand/logo.svg" width="80" height="80" alt=""></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#about">About</a>
+        <a href="#work">Work</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero: one sticky stage driven by one reversible scrub timeline -->
+    <section class="track" aria-label="Always evolving — scroll story">
+      <div class="stage">
+        <!-- Layer order (shared by all four worlds, css :root --z-*): current world → next world (portal clip)
+             → transition canvas → characters → portal frame → [character after crossing] → copy → tray → flight -->
+        <!-- LV.01 hand-drawn world (inline SVG, drawn stroke by stroke) -->
+        <div class="scene scene-a" aria-hidden="true">
+          <div class="world world-a">
+            <!-- Skill Assets LV.01 at rest: hand-drawn stickers, part of the world (behind her) -->
+            <div class="skills skills-1" data-level="1"></div>
+          </div>
+        </div>
+        <div class="char char-a" aria-hidden="true">
+          <img src="img/hero/char-lv01.png" width="512" height="768" alt="" decoding="async">
+        </div>
+
+        <!-- LV.02 pixel world: visible only through the door opening until the crossing -->
+        <div class="scene scene-b" aria-hidden="true">
+          <img class="bg-b lazy" width="2172" height="724" alt="" data-src="img/hero/lv02-bg.png">
+          <!-- Skill Assets LV.02 at rest: pixel items on the LV.02 ground (behind her, clipped with the world) -->
+          <div class="skills skills-2" data-level="2"></div>
+        </div>
+        <!-- Sketch → Pixel: ONE canvas (squares + mosaic bands), only drawn while the transition runs -->
+        <canvas class="fx" aria-hidden="true"></canvas>
+        <div class="char char-b" aria-hidden="true">
+          <div class="walk"><img class="lazy" width="1536" height="1024" alt="" data-src="img/hero/char-lv02-walk.png"></div>
+        </div>
+
+        <!-- LV.03 product-design world: wireframe + illustration share ONE transform; visible through Portal 2 (CSS mask) -->
+        <div class="scene scene-c" aria-hidden="true">
+          <img class="bg-c bg-c-wire lazy-c" width="2172" height="724" alt="" data-src="img/hero/lv03-wire.webp">
+          <div class="c-art"><img class="bg-c bg-c-art lazy-c" width="2172" height="724" alt="" data-src="img/hero/lv03-bg.webp"></div>
+          <!-- Skill Assets LV.03 at rest: vector UI cards on the LV.03 ground (behind her, masked with the world) -->
+          <div class="skills skills-3" data-level="3"></div>
+        </div>
+        <div class="char char-c" aria-hidden="true">
+          <div class="walk"><img class="lazy-c" width="1680" height="1080" alt="" data-src="img/hero/char-lv03-walk.png"></div>
+        </div>
+
+        <!-- LV.04 render world: material preview + final render share ONE transform; the final render is revealed behind a gold scan line -->
+        <div class="scene scene-d" aria-hidden="true">
+          <img class="bg-d bg-d-render lazy-d" width="2172" height="724" alt="" data-src="img/hero/lv04-render.webp">
+          <div class="d-art"><img class="bg-d bg-d-final lazy-d" width="2172" height="724" alt="" data-src="img/hero/lv04-bg.webp"></div>
+          <div class="scan"></div>
+          <!-- Skill Assets LV.04 at rest: glass cards on the LV.04 ground (behind her, masked with the world) -->
+          <div class="skills skills-4" data-level="4"></div>
+        </div>
+        <div class="char char-d" aria-hidden="true">
+          <div class="walk"><img class="lazy-d" width="1600" height="960" alt="" data-src="img/hero/char-lv04-walk.png"></div>
+        </div>
+
+        <!-- Portal frame: same world coordinates as the opening mask -->
+        <div class="world door-layer" aria-hidden="true">
+          <div class="door">
+            <div class="door-glow"></div>
+          </div>
+        </div>
+
+        <!-- Portal 2 frame (door02): same world coordinates as its opening mask -->
+        <div class="world door-layer door-layer-2" aria-hidden="true">
+          <div class="door door-2">
+            <div class="door-glow door-glow-2"></div>
+          </div>
+        </div>
+
+        <!-- Portal 3 frame (door03, gold): same world coordinates as its opening mask -->
+        <div class="world door-layer door-layer-3" aria-hidden="true">
+          <div class="door door-3">
+            <div class="door-glow door-glow-3"></div>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <h1>Always evolving<span class="dot">.</span></h1>
+          <div class="sr-only sr-skills"></div>
+        </div>
+        <div class="hud-bottom">
+          <nav class="bars" aria-label="Hero levels">
+            <button type="button" data-lv="1" data-name="Visual Design" aria-label="Go to level 1 of 4: Visual Design"><i><b></b></i></button>
+            <button type="button" data-lv="2" data-name="Web Design &amp; Development" aria-label="Go to level 2 of 4: Web Design &amp; Development"><i><b></b></i></button>
+            <button type="button" data-lv="3" data-name="Product Design" aria-label="Go to level 3 of 4: Product Design"><i><b></b></i></button>
+            <button type="button" data-lv="4" data-name="AI-powered Workflow" aria-label="Go to level 4 of 4: AI-powered Workflow"><i><b></b></i></button>
+          </nav>
+          <svg class="scroll-hint" viewBox="0 0 16 24" aria-hidden="true" focusable="false"><path d="M8 2v19M2 15l6 6 6-6"/></svg>
+        </div>
+
+        <!-- Hero → page: the page colour rises behind her while she walks out -->
+        <div class="hero-fade" aria-hidden="true"></div>
+
+        <!-- Skill tray (centred under the title): current stage in detail, finished stages as one group badge -->
+        <div class="skill-tray" aria-hidden="true"></div>
+        <!-- Skill flight: the collected item on its way to the tray — the only element in front of everything -->
+        <div class="skill-fly" aria-hidden="true"></div>
+
+      </div>
+    </section>
+
+    <!-- ============================== About & Experience ============================== -->
+    <section id="about" class="about" tabindex="-1" aria-labelledby="about-title">
+      <h2 id="about-title" class="sr-only">About</h2>
+      <div class="marquee-text" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ </span>
+          <span>Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ Hi, I'm Tanya ✦ </span>
+        </div>
+      </div>
+      <p class="sr-only">Hi, I'm Tanya</p>
+
+      <div class="wrap about-intro">
+        <img class="portrait" src="img/about/portrait.webp" width="400" height="400" alt="Tanya" loading="lazy" decoding="async">
+        <div>
+          <p class="lead">曾任職於金融、電商及數位媒體產業，近期將設計經驗延伸至 UI/UX 與 AI 輔助開發。</p>
+          <div class="stats">
+            <div><strong>10+ Years</strong><span>of Design Experience</span></div>
+            <div><strong>Design &amp; Code</strong><span>Design &amp; Front-end Development</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-line" aria-hidden="true"></div>
+        <ol class="timeline-track" role="list">
+          <li class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <article class="timeline-content">
+              <p class="tl-period">2026.06 – 2026.10</p>
+              <h3 class="tl-co">國泰投信</h3>
+              <p class="tl-role">Web Designer</p>
+              <ul class="tl-lines"><li>基金、ETF 等金融商品行銷視覺設計</li><li>Banner、EDM、社群圖文及展場印刷物</li></ul>
+            </article>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <article class="timeline-content">
+              <p class="tl-period">2023.08 – 2026.05</p>
+              <h3 class="tl-co">凱基證券</h3>
+              <p class="tl-role">Web Designer</p>
+              <ul class="tl-lines"><li>證券金融商品及數位行銷網站介面設計</li><li>HTML／SCSS／JavaScript 開發與 RWD 切版</li><li>與行銷、PM、工程團隊協作至上線</li></ul>
+            </article>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <article class="timeline-content">
+              <p class="tl-period">2017.07 – 2022.12</p>
+              <h3 class="tl-co">PChome</h3>
+              <p class="tl-role">Web Designer</p>
+              <ul class="tl-lines"><li>跨境電商官網、品牌專區與大型活動頁設計</li><li>介面元件與版型規劃，HTML／CSS／jQuery 實作</li><li>與行銷、營運團隊協作與網站維護</li></ul>
+            </article>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <article class="timeline-content">
+              <p class="tl-period">2016.04 – 2016.09</p>
+              <h3 class="tl-co">91APP</h3>
+              <p class="tl-role">Web Designer</p>
+              <ul class="tl-lines"><li>購物平台促銷活動頁視覺與前端切版</li><li>數位廣告 Banner、DM、展場背板及立牌</li></ul>
+            </article>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <article class="timeline-content">
+              <p class="tl-period">2011.11 – 2015.02</p>
+              <h3 class="tl-co">FG 風尚數位科技</h3>
+              <p class="tl-role">Web Designer</p>
+              <ul class="tl-lines"><li>美妝媒體官網與品牌合作活動頁視覺設計</li><li>HTML／CSS 網頁切版及 EDM 電子報</li><li>網站內容維護與實體雜誌、平面素材設計</li></ul>
+            </article>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================== Selected Work ============================== -->
+    <section id="work" class="work wrap" tabindex="-1" aria-labelledby="work-title">
+      <h2 id="work-title" class="section-title">Selected Work</h2>
+      <div class="work-grid">
+        <article class="case">
+          <a class="shot" href="https://tanya756.github.io/pocket-weather-site/" aria-label="Pocket Weather Case Study" target="_blank" rel="noopener"><img src="img/work/pocket-weather-cover.webp" srcset="img/work/pocket-weather-cover-800.webp 800w, img/work/pocket-weather-cover-1200.webp 1200w, img/work/pocket-weather-cover.webp 1586w" sizes="(max-width: 767px) 92vw, 568px" width="1586" height="992" alt="Pocket Weather 看盤 App 的一般模式與天氣模式畫面" loading="lazy" decoding="async"></a>
+          <div class="info">
+            <h3>Pocket Weather</h3>
+            <p class="role">Securities App · UX · Prototype</p>
+            <p class="desc">用天氣取代敏感數字，在公共場合也能低調看盤。</p>
+            <a class="cta" href="https://tanya756.github.io/pocket-weather-site/" target="_blank" rel="noopener">View Case Study →</a>
+          </div>
+        </article>
+        <article class="case">
+          <a class="shot" href="https://tanya756.github.io/etf-income-case-study/" aria-label="ETF Income Case Study" target="_blank" rel="noopener"><img src="img/work/etf-income-cover.webp" srcset="img/work/etf-income-cover-800.webp 800w, img/work/etf-income-cover-1200.webp 1200w, img/work/etf-income-cover.webp 1586w" sizes="(max-width: 767px) 92vw, 568px" width="1586" height="992" alt="ETF Income 網站於筆電與手機上的呈現" loading="lazy" decoding="async"></a>
+          <div class="info">
+            <h3>ETF Income</h3>
+            <p class="role">Web UI/UX · Information Architecture · Design System</p>
+            <p class="desc">整合商品探索、配息資訊與現金流規劃的息收投資平台。</p>
+            <a class="cta" href="https://tanya756.github.io/etf-income-case-study/" target="_blank" rel="noopener">View Case Study →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================== Web & Front-end: 3D carousel ============================== -->
+    <section class="web-works" aria-labelledby="web-title">
+      <div class="carousel">
+        <h2 id="web-title" class="bgtitle">Web &amp; Front-end</h2>
+        <div class="carousel-stage">
+          <label class="carousel-control-button left"><input type="radio" name="carousel-direction" aria-label="Rotate left"></label>
+          <label class="carousel-control-button right"><input type="radio" name="carousel-direction" aria-label="Rotate right" checked></label>
+          <div class="carousel-rotation-direction">
+            <ul class="carousel-item-wrapper" style="--_num-elements: 11">
+            <li class="carousel-item" style="--_index: 1"><a href="work.html#kgi-interest" target="_blank" rel="noopener">凱基證券 雙利帳戶</a></li>
+            <li class="carousel-item" style="--_index: 2"><a href="work.html#kgi-simulation" target="_blank" rel="noopener">凱基證券 校園模擬交易</a></li>
+            <li class="carousel-item" style="--_index: 3"><a href="work.html#kgi-esmart" target="_blank" rel="noopener">凱基證券 e智慧</a></li>
+            <li class="carousel-item" style="--_index: 4"><a href="work.html#kgi-offshorebond" target="_blank" rel="noopener">凱基證券 海外債</a></li>
+            <li class="carousel-item" style="--_index: 5"><a href="work.html#kgi-2024" target="_blank" rel="noopener">凱基證券 2024 展望未來</a></li>
+            <li class="carousel-item" style="--_index: 6"><a href="work.html#kgi-smallinvest" target="_blank" rel="noopener">凱基證券 零股聰明買</a></li>
+            <li class="carousel-item" style="--_index: 7"><a href="work.html#kgi-etf" target="_blank" rel="noopener">凱基證券 買 ETF 選凱基</a></li>
+            <li class="carousel-item" style="--_index: 8"><a href="https://tanya756.github.io/webdesign-kissmedoll/" target="_blank" rel="noopener">網頁設計作品 08</a></li>
+            <li class="carousel-item" style="--_index: 9"><a href="https://tanya756.github.io/webdesign-journal/" target="_blank" rel="noopener">網頁設計作品 09</a></li>
+            <li class="carousel-item" style="--_index: 10"><a href="https://tanya756.github.io/webdesign-scotch/" target="_blank" rel="noopener">網頁設計作品 10</a></li>
+            <li class="carousel-item" style="--_index: 11"><a href="https://tanya756.github.io/webdesign-siam/" target="_blank" rel="noopener">網頁設計作品 11</a></li>
+              <li class="carousel-ground" aria-hidden="true"></li>
+            </ul>
+          </div>
+          <a href="work.html" class="carousel-more-btn" target="_blank" rel="noopener">
+            <span>More Works</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== Visual & Campaign: image wall ============================== -->
+    <section class="visual-works" aria-labelledby="visual-title">
+      <div class="wall">
+        <h2 id="visual-title" class="bgtitle">Visual &amp; Campaign</h2>
+        <div class="logo-wall">
+          <div class="logo-wrapper">
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 01（Pinterest）"><img src="img/wall/marquee_01.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 02（Pinterest）"><img src="img/wall/marquee_02.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 03（Pinterest）"><img src="img/wall/marquee_03.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 04（Pinterest）"><img src="img/wall/marquee_04.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 05（Pinterest）"><img src="img/wall/marquee_05.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 06（Pinterest）"><img src="img/wall/marquee_06.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 07（Pinterest）"><img src="img/wall/marquee_07.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 08（Pinterest）"><img src="img/wall/marquee_08.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 09（Pinterest）"><img src="img/wall/marquee_09.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          </div>
+          <div class="logo-wrapper" aria-hidden="true">
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_01.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_02.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_03.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_04.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_05.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_06.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_07.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_08.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_09.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          </div>
+        </div>
+        <div class="logo-wall reverse">
+          <div class="logo-wrapper">
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 10（Pinterest）"><img src="img/wall/marquee_10.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 11（Pinterest）"><img src="img/wall/marquee_11.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 12（Pinterest）"><img src="img/wall/marquee_12.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 13（Pinterest）"><img src="img/wall/marquee_13.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 14（Pinterest）"><img src="img/wall/marquee_14.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 15（Pinterest）"><img src="img/wall/marquee_15.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 16（Pinterest）"><img src="img/wall/marquee_16.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 17（Pinterest）"><img src="img/wall/marquee_17.gif" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" aria-label="視覺作品 18（Pinterest）"><img src="img/wall/marquee_18.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          </div>
+          <div class="logo-wrapper" aria-hidden="true">
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_10.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_11.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_12.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_13.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_14.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_15.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_16.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_17.gif" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          <a class="wallpic" href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener" tabindex="-1"><img src="img/wall/marquee_18.webp" alt="" width="200" height="120" loading="lazy" decoding="async"></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== Contact ============================== -->
+    <section id="contact" class="contact wrap" tabindex="-1" aria-labelledby="contact-title">
+      <h2 id="contact-title" class="sr-only">Contact</h2>
+      <div class="contact-links">
+        <a href="mailto:ptanya756@gmail.com"><small>Email</small>ptanya756@gmail.com</a>
+        <a href="https://www.linkedin.com/in/tanya-liu/" target="_blank" rel="noopener"><small>LinkedIn</small>linkedin.com/in/tanya-liu</a>
+        <a href="https://www.pinterest.com/peiyi756/" target="_blank" rel="noopener"><small>Pinterest</small>pinterest.com/peiyi756</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="wrap">© 2026 Tanya Liu. All rights reserved.</div></footer>
+
+  <noscript><style>.track{height:auto}.stage{position:relative}.timeline-item{opacity:1;transform:none}.timeline-dot{transform:translateX(-50%) scale(1)}.timeline-line{width:100vw}</style></noscript>
+
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="js/svg-data.js" defer></script>
+  <script src="js/stick.js" defer></script>
+  <script src="js/hero.js" defer></script>
+  <script src="js/home-timeline.js" defer></script>
+  <script src="js/site.js" defer></script>
+</body>
+</html>
