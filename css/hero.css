@@ -230,6 +230,11 @@
   .scroll-hint { bottom: calc(100% + 10px); height: 18px; }
 }
 
+/* small phones held sideways: the title stays clear of the header links */
+@media (max-height: 480px) and (min-width: 480px) and (max-width: 700px) {
+  .hero-copy { top: max(12svh, 56px); }
+}
+
 /* ---------- Reduced motion: no scrub, simple cross-fade between the two worlds ---------- */
 .stage.is-reduced .scene-b { visibility: visible; transition: opacity .5s ease; clip-path: none !important; }
 .stage.is-reduced .char-a, .stage.is-reduced .char-b { transition: opacity .5s ease; clip-path: none !important; }

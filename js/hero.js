@@ -1441,7 +1441,8 @@
     g.fxState = { L, R, F, e, eV2 };
     // title and header turn light exactly where the dark world has arrived
     const edge = win > 0 && L < F ? F - (F - L) * eV2 : F;
-    setStyle(titleEl, '--edge', `${(clamp(edge, -40, g.vw + 40) - g.copyL).toFixed(0)}px`);
+    // on narrow screens the level starts while the sweep is just leaving: drop that last sliver of dark ink on the first letter
+    setStyle(titleEl, '--edge', `${(clamp(edge < g.vw * .1 ? -40 : edge, -40, g.vw + 40) - g.copyL).toFixed(0)}px`);
     G.darkNav = edge < g.navL; G.edge = edge;
     setStyle(doorEl, 'opacity', (1 - smooth(g.pCross1 + .6, g.pCross1 + 2.6, p)).toFixed(3));   // the sketched door is left behind
 
@@ -1702,6 +1703,28 @@
   window.addEventListener('keydown', (e) => { if (/^(Arrow|Page|Home|End)/.test(e.key)) stopGlide(); });
   document.addEventListener('click', (e) => { if (e.target.closest?.('a')) stopGlide(); }, true);
 
+  /* A new viewport size changes how many px one story % takes (and how tall the page below is), so the place is
+     remembered as what is on screen: the story % inside the hero, or the section being read below it. */
+  let below = null, hold = null, sizing = false;
+  const sections = $$('main > section, .site-footer').filter((el) => el !== track);
+  const noteBelow = () => {
+    if (sizing || !st) return;                                        // a resize may clamp the scroll: keep what was read before it
+    const y = window.scrollY;
+    if (y <= st.end + 1) { below = null; return; }
+    const el = sections.findLast((e) => e.getBoundingClientRect().top <= 0);
+    if (!el) { below = { past: y - st.end }; return; }
+    const r = el.getBoundingClientRect();
+    below = { el, at: -r.top / r.height };
+  };
+  window.addEventListener('scroll', noteBelow, { passive: true });
+  const restore = ({ p, past, el, at }) => {
+    if (el) window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + at * el.getBoundingClientRect().height, behavior: 'instant' });
+    else window.scrollTo({ top: past != null ? st.end + past : st.start + G.scrollAt(p), behavior: 'instant' });
+    ScrollTrigger.update();
+    st.getTween?.()?.progress(1);                                      // straight there, no replay of the story
+    follow();
+  };
+
   function build() {
     stopGlide();
     const prog = st ? st.progress : 0;
@@ -1718,7 +1741,9 @@
       });
     }
     ScrollTrigger.refresh();
-    if (prog > 0) window.scrollTo(0, st.start + prog * (st.end - st.start));
+    if (REDUCED) { if (prog > 0) window.scrollTo(0, st.start + prog * (st.end - st.start)); }
+    else if (hold) restore(hold);
+    hold = null;
   }
 
   // the arrow is for the first look only: gone with the first scroll, and it does not come back
@@ -1730,11 +1755,13 @@
   let lastW = 0, lastH = 0, rT = 0;
   function onResize() {
     clearTimeout(rT);
+    // taken at the first event, before the scrub has seen the new size
+    if (!sizing) { sizing = true; hold = below || (aim.p > 0 ? { p: aim.p } : null); }
     rT = setTimeout(() => {
       const w = stage.clientWidth, h = stage.clientHeight; // svh: unaffected by mobile URL-bar
-      if (w === lastW && h === lastH) return;
-      lastW = w; lastH = h;
-      build();
+      if (w !== lastW || h !== lastH) { lastW = w; lastH = h; build(); }
+      hold = null; sizing = false;
+      noteBelow();
     }, 160);
   }
   if (!REDUCED) gsap.ticker.add(follow);
