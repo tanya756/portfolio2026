@@ -1705,11 +1705,14 @@
 
   /* A new viewport size changes how many px one story % takes (and how tall the page below is), so the place is
      remembered as what is on screen: the story % inside the hero, or the section being read below it. */
-  let below = null, hold = null, sizing = false;
+  let below = null, hold = null, sizing = false, keptY = -1;
   const sections = $$('main > section, .site-footer').filter((el) => el !== track);
   const noteBelow = () => {
     if (sizing || !st) return;                                        // a resize may clamp the scroll: keep what was read before it
     const y = window.scrollY;
+    // our own restore may have been cut short by the end of the page: keep the anchor until the reader scrolls
+    if (Math.abs(y - keptY) < 2) return;
+    keptY = -1;
     if (y <= st.end + 1) { below = null; return; }
     const el = sections.findLast((e) => e.getBoundingClientRect().top <= 0);
     if (!el) { below = { past: y - st.end }; return; }
@@ -1723,6 +1726,7 @@
     ScrollTrigger.update();
     st.getTween?.()?.progress(1);                                      // straight there, no replay of the story
     follow();
+    keptY = window.scrollY;
   };
 
   function build() {
@@ -1741,8 +1745,8 @@
       });
     }
     ScrollTrigger.refresh();
-    if (REDUCED) { if (prog > 0) window.scrollTo(0, st.start + prog * (st.end - st.start)); }
-    else if (hold) restore(hold);
+    if (hold && (hold.el || hold.past != null || !REDUCED)) restore(hold);     // below the hero: the same in both modes
+    else if (prog > 0) window.scrollTo(0, st.start + prog * (st.end - st.start));
     hold = null;
   }
 
