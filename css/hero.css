@@ -41,6 +41,7 @@
   position: sticky; top: 0;
   width: 100%; height: 100vh; height: 100svh;
   overflow: hidden;
+  overflow: clip;      /* "hidden" is still a scroll container: the browser could scroll the whole scene (title off screen) */
   background: var(--paper);
   contain: layout paint;
   isolation: isolate;
