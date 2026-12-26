@@ -1739,6 +1739,7 @@
   }
   if (!REDUCED) gsap.ticker.add(follow);
   window.addEventListener('resize', onResize);
+  window.addEventListener('load', onResize);      // measured again once every stylesheet is in; same size → nothing happens
   if (motionParam == null) mqReduce.addEventListener?.('change', () => location.reload());
 
   // expose a tiny hook for automated tests

@@ -340,12 +340,13 @@
 
   <noscript><style>.track{height:auto}.stage{position:relative}.timeline-item{opacity:1;transform:none}.timeline-dot{transform:translateX(-50%) scale(1)}.timeline-line{width:100vw}</style></noscript>
 
-  <script src="vendor/gsap.min.js" defer></script>
-  <script src="vendor/ScrollTrigger.min.js" defer></script>
-  <script src="js/svg-data.js" defer></script>
-  <script src="js/stick.js" defer></script>
-  <script src="js/hero.js" defer></script>
-  <script src="js/home-timeline.js" defer></script>
-  <script src="js/site.js" defer></script>
+  <!-- no "defer": Safari runs deferred scripts before the stylesheets are in, and the hero measures the page -->
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="js/svg-data.js"></script>
+  <script src="js/stick.js"></script>
+  <script src="js/hero.js"></script>
+  <script src="js/home-timeline.js"></script>
+  <script src="js/site.js"></script>
 </body>
 </html>
