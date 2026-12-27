@@ -29,6 +29,7 @@
   gap: clamp(32px, 6vw, 110px);
   padding-top: clamp(24px, 3vw, 44px); padding-bottom: clamp(56px, 7vw, 100px);
 }
+.about-intro .keep { white-space: nowrap; }
 .about-intro .portrait { width: 100%; max-width: 340px; height: auto; }
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); margin-top: 48px; border-top: 1px solid var(--c-line); }
 .stats div { padding: 22px 24px 0 0; }
@@ -99,6 +100,7 @@
 .case .shot:hover img, .case .shot:focus-visible img { transform: scale(1.03); }
 .case .info { display: flex; flex-direction: column; align-items: flex-start; flex: 1; padding-top: 20px; }
 .case h3 { font: 800 clamp(26px, 2.3vw, 34px)/1.1 var(--font-sans); letter-spacing: -.035em; margin-bottom: 10px; }
+.case .kind { font: 700 11px/1.6 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--c-copy); border: 1px solid var(--c-line); padding: 2px 8px; margin-bottom: 10px; }
 .case .role { font: 700 12px/1.6 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--c-mute); }
 .case .desc { color: var(--c-copy); margin: 12px 0 18px; }
 .cta {
