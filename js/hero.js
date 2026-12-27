@@ -23,6 +23,7 @@
   const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const ease = (t) => t * t * (3 - 2 * t);
   const hash = (i, k) => { let h = Math.imul(i + 1, 374761393) ^ Math.imul(k + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const findLast = (a, fn) => { for (let i = a.length; i--;) if (fn(a[i])) return a[i]; };   // Array#findLast is missing before Safari 15.4
   const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 
   if (!window.gsap || !window.ScrollTrigger || !window.__SVG) return;
@@ -605,7 +606,7 @@
     // scroll px ↔ story %: piecewise linear (PACE)
     const pace = []; { let p0 = 0, s0 = 0; for (const [to, r] of PACE) { const k = r * vh * (mobile ? MOBILE_SCROLL : 1); pace.push({ p0, s0, to, k }); s0 += (to - p0) * k; p0 = to; } }
     const scrollAt = (p) => { const q = pace.find((x) => p <= x.to); return q.s0 + (p - q.p0) * q.k; };
-    const storyAt = (s) => { const q = pace.findLast((x) => s >= x.s0) || pace[0]; return q.p0 + (s - q.s0) / q.k; };
+    const storyAt = (s) => { const q = findLast(pace, (x) => s >= x.s0) || pace[0]; return q.p0 + (s - q.s0) / q.k; };
     const scrollPx = scrollAt(P_END), pOut = storyAt(scrollPx + vh);      // pOut: story % at which the unpinned hero has left the screen
     const STEP = .05, N = Math.ceil(pOut / STEP), NS = Math.round(P_STOP / STEP);
     const cam = new Float64Array(N + 1), own = new Float64Array(N + 1);
@@ -1714,7 +1715,7 @@
     if (Math.abs(y - keptY) < 2) return;
     keptY = -1;
     if (y <= st.end + 1) { below = null; return; }
-    const el = sections.findLast((e) => e.getBoundingClientRect().top <= 0);
+    const el = findLast(sections, (e) => e.getBoundingClientRect().top <= 0);
     if (!el) { below = { past: y - st.end }; return; }
     const r = el.getBoundingClientRect();
     below = { el, at: -r.top / r.height };
